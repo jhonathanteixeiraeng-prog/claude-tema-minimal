@@ -1,6 +1,6 @@
 import type { EngineInterface, Register, ThemeSetArgs } from 'claude-code'
 
-import { escolher, lerNome, type Nome } from './escolha'
+import { escolher, lerEscolha, type Escolha, type Nome } from './escolha'
 import { makeColors } from './make-colors.js'
 
 // Névoa: quase sem cor, cinzas quentes, a mensagem do usuário só com contorno.
@@ -107,8 +107,12 @@ const TEMAS: Record<Nome, { titulo: string; look: ThemeSetArgs }> = {
 
 const CHAVE = 'tema'
 
-async function aplicar($: EngineInterface, nome: Nome) {
-  const { look } = TEMAS[nome]
+async function aplicar($: EngineInterface, escolha: Escolha) {
+  if (escolha === 'padrao') {
+    // Volta ao visual original do Claude.
+    return await $.theme.clear()
+  }
+  const { look } = TEMAS[escolha]
   try {
     return await $.theme.set(look)
   } catch (error) {
@@ -122,13 +126,16 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'tema',
-      description: 'Troca o tema: nevoa ou grafite (sem argumento, alterna)',
-      argumentHint: '[nevoa|grafite]',
+      description: 'Troca o tema: nevoa, grafite ou padrao (sem argumento, alterna)',
+      argumentHint: '[nevoa|grafite|padrao]',
     })
-    const nome = lerNome(await $.store.get(CHAVE))
-    const set = await aplicar($, nome)
-    if (!set.isDrawn) {
-      $.ui.status(set.reason)
+    const escolha = lerEscolha(await $.store.get(CHAVE))
+    // No padrão o mod não mexe em nada: o app abre com o visual dele.
+    if (escolha !== 'padrao') {
+      const set = await aplicar($, escolha)
+      if (!set.isDrawn) {
+        $.ui.status(set.reason)
+      }
     }
 
     return next(e)
@@ -136,19 +143,24 @@ export const register: Register = on => {
 
   on('command.run', { command: 'tema' }, async ($, e) => {
     const digitado = (e.args ?? '').trim()
-    const nome = escolher(lerNome(await $.store.get(CHAVE)), digitado)
-    if (nome === undefined) {
-      return { text: `Tema desconhecido: "${digitado}". Use /tema nevoa ou /tema grafite.` }
+    const escolha = escolher(lerEscolha(await $.store.get(CHAVE)), digitado)
+    if (escolha === undefined) {
+      return {
+        text: `Tema desconhecido: "${digitado}". Use /tema nevoa, /tema grafite ou /tema padrao.`,
+      }
     }
 
-    await $.store.set(CHAVE, nome)
-    const set = await aplicar($, nome)
-    const titulo = TEMAS[nome].titulo
+    await $.store.set(CHAVE, escolha)
+    const set = await aplicar($, escolha)
+    if (escolha === 'padrao') {
+      return { text: 'Voltou ao tema padrão do Claude. Use /tema para ligar Névoa ou Grafite de novo.' }
+    }
+    const titulo = TEMAS[escolha].titulo
 
     return {
       text: set.isDrawn
         ? `Tema ${titulo} aplicado.`
-        : `Tema ${titulo} salvo, mas não aparece aqui: ${set.reason}`,
+        : `Tema ${titulo} salvo; aparece quando o app desktop ou o de celular estiver conectado.`,
     }
   })
 }

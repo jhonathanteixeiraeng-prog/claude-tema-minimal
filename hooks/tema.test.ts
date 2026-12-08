@@ -1,11 +1,12 @@
 import { expect, test } from 'claude-code/testing'
 
-import { escolher, lerNome } from './escolha'
+import { escolher, lerEscolha } from './escolha'
 
-test('sem argumento, /tema alterna a partir do tema salvo', async () => {
+test('sem argumento, /tema alterna entre Névoa e Grafite', async () => {
   expect(escolher('nevoa', '')).toBe('grafite')
   expect(escolher('grafite', undefined)).toBe('nevoa')
-  expect(escolher(lerNome(undefined), '')).toBe('grafite')
+  expect(escolher('padrao', '')).toBe('nevoa')
+  expect(escolher(lerEscolha(undefined), '')).toBe('grafite')
 })
 
 test('com nome, aceita maiúsculas e acento e recusa o resto', async () => {
@@ -15,7 +16,15 @@ test('com nome, aceita maiúsculas e acento e recusa o resto', async () => {
   expect(escolher('nevoa', 'azul')).toBeUndefined()
 })
 
-test('um valor salvo estranho conta como Névoa', async () => {
-  expect(lerNome('grafite')).toBe('grafite')
-  expect(lerNome(42)).toBe('nevoa')
+test('padrão, original ou claude voltam ao visual do Claude', async () => {
+  expect(escolher('nevoa', 'padrão')).toBe('padrao')
+  expect(escolher('grafite', 'Padrao')).toBe('padrao')
+  expect(escolher('nevoa', 'original')).toBe('padrao')
+  expect(escolher('nevoa', 'claude')).toBe('padrao')
+})
+
+test('a escolha salva é lida de volta, e um valor estranho conta como Névoa', async () => {
+  expect(lerEscolha('grafite')).toBe('grafite')
+  expect(lerEscolha('padrao')).toBe('padrao')
+  expect(lerEscolha(42)).toBe('nevoa')
 })

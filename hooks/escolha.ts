@@ -1,15 +1,19 @@
 export type Nome = 'nevoa' | 'grafite'
 
-/** Lê o tema salvo; qualquer outra coisa conta como Névoa. */
-export function lerNome(valor: unknown): Nome {
-  return valor === 'grafite' ? 'grafite' : 'nevoa'
+/** Um dos temas do mod, ou `padrao`: o visual original do Claude. */
+export type Escolha = Nome | 'padrao'
+
+/** Lê a escolha salva; qualquer outra coisa conta como Névoa. */
+export function lerEscolha(valor: unknown): Escolha {
+  return valor === 'grafite' || valor === 'padrao' ? valor : 'nevoa'
 }
 
 /**
- * O tema que `/tema <args>` pede: sem argumento alterna a partir do atual,
- * com nome aceita maiúsculas e acento. `undefined` quando o nome não existe.
+ * O que `/tema <args>` pede: sem argumento alterna entre Névoa e Grafite
+ * (do padrão vai para Névoa); com nome aceita maiúsculas e acento.
+ * `undefined` quando o nome não existe.
  */
-export function escolher(atual: Nome, args: string | undefined): Nome | undefined {
+export function escolher(atual: Escolha, args: string | undefined): Escolha | undefined {
   const pedido = (args ?? '')
     .trim()
     .toLowerCase()
@@ -20,6 +24,9 @@ export function escolher(atual: Nome, args: string | undefined): Nome | undefine
   }
   if (pedido === 'nevoa' || pedido === 'grafite') {
     return pedido
+  }
+  if (pedido === 'padrao' || pedido === 'original' || pedido === 'claude') {
+    return 'padrao'
   }
 
   return undefined

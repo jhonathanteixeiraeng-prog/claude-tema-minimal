@@ -9,6 +9,7 @@ O mod começa na Névoa. Para trocar, use o comando `/tema`:
 
 - `/tema` alterna entre os dois
 - `/tema nevoa` ou `/tema grafite` escolhe um direto
+- `/tema padrao` volta ao visual original do Claude
 
 A escolha fica salva para as próximas sessões.
 
