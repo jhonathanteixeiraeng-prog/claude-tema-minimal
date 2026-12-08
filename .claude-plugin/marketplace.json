@@ -1,0 +1,5 @@
+{
+  "name": "claude-tema-minimal",
+  "owner": { "name": "jhonathanteixeiraeng-prog" },
+  "plugins": [{ "name": "tema-minimal", "source": "./" }]
+}
